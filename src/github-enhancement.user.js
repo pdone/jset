@@ -2,12 +2,14 @@
 // @name         Github Enhancement
 // @name:zh-CN   Github 增强
 // @namespace    http://tampermonkey.net/
-// @version      0.0.2
+// @version      0.0.3
 // @description  High-speed download of Git Clone/SSH, Release, Raw, Code(ZIP) and other files
 // @description:zh-CN  高速下载 Git Clone/SSH、Release、Raw、Code(ZIP) 等文件 (公益加速)、项目列表单文件快捷下载 (☁)
 // @author       pdone
 // @supportURL   https://github.com/pdone/jset/issues
 // @homepageURL  https://github.com/pdone/jset
+// @updateURL    https://raw.githubusercontent.com/pdone/jset/main/src/github-enhancement.user.js
+// @downloadURL  https://raw.githubusercontent.com/pdone/jset/main/src/github-enhancement.user.js
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAABGdBTUEAALGPC/xhBQAAAAFzUkdCAK7OHOkAAACEUExURUxpcRgWFhsYGBgWFhcWFh8WFhoYGBgWFiUlJRcVFRkWFhgVFRgWFhgVFRsWFhgWFigeHhkWFv////////////r6+h4eHv///xcVFfLx8SMhIUNCQpSTk/r6+jY0NCknJ97e3ru7u+fn51BOTsPCwqGgoISDg6empmpoaK2srNDQ0FhXV3eXcCcAAAAXdFJOUwCBIZXMGP70BuRH2Ze/LpIMUunHkpQR34sfygAAAVpJREFUOMt1U+magjAMDAVb5BDU3W25b9T1/d9vaYpQKDs/rF9nSNJkArDA9ezQZ8wPbc8FE6eAiQUsOO1o19JolFibKCdHGHC0IJezOMD5snx/yE+KOYYr42fPSufSZyazqDoseTPw4lGJNOu6LBXVUPBG3lqYAOv/5ZwnNUfUifzBt8gkgfgINmjxOpgqUA147QWNaocLniqq3QsSVbQHNp45N/BAwoYQz9oUJEiE4GMGfoBSMj5gjeWRIMMqleD/CAzUHFqTLyjOA5zjNnwa4UCEZ2YK3khEcBXHjVBtEFeIZ6+NxYbPqWp1DLKV42t6Ujn2ydyiPi9nX0TTNAkVVZ/gozsl6FbrktkwaVvL2TRK0C8Ca7Hck7f5OBT6FFbLATkL2ugV0tm0RLM9fedDvhWstl8Wp9AFDjFX7yOY/lJrv8AkYuz7fuP8dv9izCYH+x3/LBnj9fYPBTpJDNzX+7cAAAAASUVORK5CYII=
 // @match        *://github.com/*
 // @grant        GM_registerMenuCommand
@@ -39,11 +41,13 @@
     const CONFIG = {
         storageKeys: {
             rawDownLink: 'menu_rawDownLink',
-            gitClone: 'menu_gitClone'
+            gitClone: 'menu_gitClone',
+            releaseBtnAfterName: 'menu_releaseBtnAfterName'
         },
         defaults: {
             rawDownLink: true,
-            gitClone: true
+            gitClone: true,
+            releaseBtnAfterName: false
         },
         timeouts: {
             rawFile: 1000,
@@ -122,6 +126,7 @@
     const state = {
         menuRawDownLinkId: null,
         menuGitCloneId: null,
+        menuReleaseBtnAfterNameId: null,
         menuFeedBackId: null,
         observer: null,
         debounceTimer: null
@@ -132,7 +137,7 @@
     // ============================================
     function initConfig() {
         try {
-            [CONFIG.storageKeys.rawDownLink, CONFIG.storageKeys.gitClone].forEach(key => {
+            [CONFIG.storageKeys.rawDownLink, CONFIG.storageKeys.gitClone, CONFIG.storageKeys.releaseBtnAfterName].forEach(key => {
                 if (GM_getValue(key) == null) {
                     GM_setValue(key, CONFIG.defaults[key.replace('menu_', '')]);
                 }
@@ -148,7 +153,7 @@
     function registerMenuCommand() {
         try {
             if (state.menuFeedBackId) {
-                [state.menuRawDownLinkId, state.menuGitCloneId, state.menuFeedBackId]
+                [state.menuRawDownLinkId, state.menuGitCloneId, state.menuReleaseBtnAfterNameId, state.menuFeedBackId]
                     .forEach(id => id && GM_unregisterMenuCommand(id));
             }
 
@@ -160,6 +165,11 @@
             state.menuGitCloneId = GM_registerMenuCommand(
                 `${GM_getValue(CONFIG.storageKeys.gitClone) ? '✅' : '❌'} 添加 git clone 命令`,
                 () => toggleFeature(CONFIG.storageKeys.gitClone, '添加 git clone 命令')
+            );
+
+            state.menuReleaseBtnAfterNameId = GM_registerMenuCommand(
+                `${GM_getValue(CONFIG.storageKeys.releaseBtnAfterName) ? '✅' : '❌'} 加速按钮显示在包名后 (Release)`,
+                () => toggleFeature(CONFIG.storageKeys.releaseBtnAfterName, '加速按钮显示在包名后 (Release)')
             );
 
             state.menuFeedBackId = GM_registerMenuCommand('💬 反馈 & 建议', () => {
@@ -205,6 +215,9 @@
             style.id = styleId;
             style.textContent = `
                 .GE-RS a {
+                    box-sizing: border-box;
+                    height: 26px;
+                    line-height: 24px;
                     padding: 0 6px;
                     margin-right: -1px;
                     border-radius: 2px;
@@ -270,9 +283,13 @@
             if (footers.length === 0 || !location.pathname.includes('/releases')) return;
 
             const downloadUrls = getDownloadUrls();
-            let divDisplay = document.documentElement.clientWidth > 755
-                ? 'margin-top: -3px; margin-left: 8px; display: inherit;'
-                : 'margin-left: -90px;';
+            // 加速按钮位置：关闭（默认）显示在行末尾，开启则紧跟包名之后
+            const btnAfterName = GM_getValue(CONFIG.storageKeys.releaseBtnAfterName) === true;
+            const btnBoxStyle = btnAfterName
+                ? 'display: inherit; margin-left: 8px;'
+                : document.documentElement.clientWidth > 755
+                    ? 'margin-top: -3px; margin-left: 8px; display: inherit;'
+                    : 'margin-left: -90px;';
 
             if (!document.getElementById('GE-RS-style')) {
                 const style = document.createElement('style');
@@ -284,11 +301,29 @@
             footers.forEach(footer => {
                 if (footer.querySelector(`.${CONFIG.classes.releaseSpeed}`)) return;
 
-                footer.querySelectorAll('li.Box-row a').forEach(link => {
+                footer.querySelectorAll('li.Box-row').forEach(row => {
+                    // 新版 GitHub 把下载链接包进了 <span class="d-flex flex-items-start"> 里，不能再按 li.Box-row a 直接取
+                    const link = row.querySelector('a[href*="/releases/download/"], a[href*="/archive/"]');
+                    if (!link) return;
+
                     const hrefParts = link.href.split(location.host);
                     if (hrefParts.length < 2) return;
 
-                    let html = `<div class="${CONFIG.classes.releaseSpeed}" style="${divDisplay}">`;
+                    let anchor;
+                    if (btnAfterName) {
+                        // 包名之后：链接的父级就是「图标 + 包名」所在容器（新版是 <span>，旧版是左侧列）
+                        anchor = link.parentElement;
+                    } else {
+                        // 行末尾：旧版取链接父级的下一个兄弟列（大小/时间列）
+                        // 新版链接被 <span> 包住没有兄弟节点，回退到整行的最后一列
+                        anchor = link.parentElement?.nextElementSibling;
+                        if (!anchor || anchor.parentElement !== row) {
+                            anchor = row.lastElementChild;
+                        }
+                    }
+                    if (!anchor) return;
+
+                    let html = `<div class="${CONFIG.classes.releaseSpeed}" style="${btnBoxStyle}">`;
 
                     downloadUrls.forEach(mirror => {
                         const url = mirror[3] !== undefined && hrefParts[1].includes('/archive/')
@@ -299,7 +334,7 @@
                     });
 
                     html += '</div>';
-                    link.parentElement?.nextElementSibling?.insertAdjacentHTML('beforeend', html);
+                    anchor.insertAdjacentHTML('beforeend', html);
                 });
             });
         } catch (error) {
@@ -315,14 +350,16 @@
             const html = target.querySelector('ul[class^=prc-ActionList-ActionList-]>li:last-child');
             if (!html) return;
 
-            const scriptEl = document.querySelector('react-partial[partial-name=repos-overview]>script[data-target="react-partial.embeddedData"]');
-            if (!scriptEl?.textContent) return;
+            // 优先取弹窗里 Download ZIP 自己的链接（新版结构），取不到再回退解析页面内嵌 JSON 的 zipballUrl
+            let zipUrl = html.querySelector('a[href^="/"][href$=".zip"]')?.getAttribute('href');
+            if (!zipUrl) {
+                const scriptEl = document.querySelector('react-partial[partial-name=repos-overview]>script[data-target="react-partial.embeddedData"]');
+                const zipIndex = scriptEl?.textContent?.indexOf('"zipballUrl":"') ?? -1;
+                if (zipIndex === -1) return;
 
-            const zipIndex = scriptEl.textContent.indexOf('"zipballUrl":"');
-            if (zipIndex === -1) return;
-
-            const hrefSlice = scriptEl.textContent.slice(zipIndex + 14);
-            const zipUrl = hrefSlice.slice(0, hrefSlice.indexOf('"'));
+                const hrefSlice = scriptEl.textContent.slice(zipIndex + 14);
+                zipUrl = hrefSlice.slice(0, hrefSlice.indexOf('"'));
+            }
 
             const downloadUrls = getDownloadUrls();
             let resultHtml = '';
@@ -368,14 +405,18 @@
             const input = target.querySelector('input[value^="https:"]:not([title])');
             if (!input) return;
 
+            // 镜像输入框就是输入框父级的下一个兄弟，已经有说明注入过了（切换标签页时 React 会重建面板，这里避免重复插入）
+            if (input.parentElement?.nextElementSibling?.classList.contains(CONFIG.classes.gitClone)) return;
+
             const hrefSplit = input.value.split(location.host)[1];
             if (!hrefSplit) return;
 
             if (input.nextElementSibling) input.nextElementSibling.hidden = true;
 
-            const nextSpan = input.parentElement?.nextElementSibling;
-            if (nextSpan?.tagName === 'SPAN') {
-                nextSpan.textContent += ' (↑点击上面文字可复制)';
+            // 复制提示文案：旧版是 <p>，新版是 <span>
+            const hintEl = input.parentElement?.nextElementSibling;
+            if (hintEl && (hintEl.tagName === 'P' || hintEl.tagName === 'SPAN')) {
+                hintEl.textContent += ' (↑点击上面文字可复制)';
             }
 
             let gitClonePrefix = '';
@@ -416,14 +457,18 @@
             const input = target.querySelector('input[value^="git@"]:not([title])');
             if (!input) return;
 
+            // 镜像输入框就是输入框父级的下一个兄弟，已经有说明注入过了（切换标签页时 React 会重建面板，这里避免重复插入）
+            if (input.parentElement?.nextElementSibling?.classList.contains(CONFIG.classes.gitCloneSsh)) return;
+
             const hrefSplit = input.value.split(':')[1];
             if (!hrefSplit) return;
 
             input.nextElementSibling && (input.nextElementSibling.hidden = true);
 
-            const nextSpan = input.parentElement?.nextElementSibling;
-            if (nextSpan?.tagName === 'SPAN') {
-                nextSpan.textContent += ' (↑点击上面文字可复制)';
+            // 复制提示文案：旧版是 <p>，新版是 <span>
+            const hintEl = input.parentElement?.nextElementSibling;
+            if (hintEl && (hintEl.tagName === 'P' || hintEl.tagName === 'SPAN')) {
+                hintEl.textContent += ' (↑点击上面文字可复制)';
             }
 
             let gitClonePrefix = '';
@@ -466,6 +511,9 @@
             const button = document.querySelector(CONFIG.selectors.rawButton);
             if (!button) return;
 
+            // React 水合会重建代码页头部，按钮后面已经是注入的按钮时无需重复处理
+            if (button.nextElementSibling?.classList.contains(CONFIG.classes.rawFile)) return;
+
             const href = location.href.replace(`https://${location.host}`, '');
             const href2 = href.replace('/blob/', '/');
             let html = '';
@@ -505,11 +553,13 @@
 
             const files = document.querySelectorAll(CONFIG.selectors.fileRow);
             if (files.length === 0 || location.pathname.includes('/tags')) return;
-            if (document.querySelectorAll(`.${CONFIG.classes.fileDownLink}`).length > 0) return;
 
             files.forEach(fileEl => {
                 const tr = fileEl.parentNode?.parentNode;
-                const link = tr?.querySelector('[role="rowheader"] > .css-truncate.css-truncate-target.d-block.width-fit > a, .react-directory-truncate>a');
+                // tr 是图标所在单元格，该行已注入过就跳过（水合重建出来的行会被重新补齐）
+                if (!tr || tr.querySelector(`.${CONFIG.classes.fileDownLink}`)) return;
+
+                const link = tr.querySelector('[role="rowheader"] > .css-truncate.css-truncate-target.d-block.width-fit > a, .react-directory-truncate>a');
                 if (!link) return;
 
                 const name = link.innerText;
@@ -574,12 +624,15 @@
 
                         if (location.pathname.includes('/releases') && node.tagName === 'DIV' && node.dataset.viewComponent === 'true' && node.classList?.[0] === 'Box') {
                             addRelease();
-                        } else if (document.querySelector('#repository-container-header:not([hidden])')) {
+                        // 项目首页：新版标题组件 / 旧版容器 / 概览 React 片段，任一存在即可
+                        } else if (document.querySelector('#repo-title-component, #repository-container-header, react-partial[partial-name=repos-overview]')) {
                             if (node.tagName === 'DIV' && node.parentElement?.id === '__primerPortalRoot__') {
                                 addDownloadZip(node);
                                 addGitClone(node);
                                 addGitCloneSsh(node);
-                            } else if (node.tagName === 'DIV' && node.className?.includes('Box-sc-')) {
+                            // 排除脚本自己注入的镜像输入框容器（它复制了原容器的 class，会被误判成标签页面板）
+                            } else if (node.tagName === 'DIV' && !node.classList.contains(CONFIG.classes.gitClone) && !node.classList.contains(CONFIG.classes.gitCloneSsh)
+                                && (node.className?.includes('LocalTab-module__') || node.className?.includes('Box-sc-') || node.querySelector('input[value^="https:"], input[value^="git@"]'))) {
                                 if (node.querySelector('input[value^="https:"]')) {
                                     clearGitClone(`.${CONFIG.classes.gitCloneSsh}`);
                                     addGitClone(node);
@@ -593,6 +646,10 @@
                         }
                     });
                 });
+
+                // GitHub 的文件列表、代码页头部由 React 水合渲染，早于水合注入的节点会被整体重建移除，这里兜底补回
+                addRawFile();
+                addRawDownLink();
             }, CONFIG.timeouts.debounce);
         } catch (error) {
             utils.error('处理 DOM 变化失败:', error);
@@ -637,6 +694,7 @@
             // 直接执行
             addRawFile();
             addRawDownLink();
+            addRelease();
 
             // GitHub 支持 urlchange 事件
             if (window.onurlchange === null) {
