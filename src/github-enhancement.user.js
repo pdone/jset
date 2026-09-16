@@ -2,7 +2,7 @@
 // @name         Github Enhancement
 // @name:zh-CN   Github 增强
 // @namespace    http://tampermonkey.net/
-// @version      0.0.3
+// @version      0.0.4
 // @description  High-speed download of Git Clone/SSH, Release, Raw, Code(ZIP) and other files
 // @description:zh-CN  高速下载 Git Clone/SSH、Release、Raw、Code(ZIP) 等文件 (公益加速)、项目列表单文件快捷下载 (☁)
 // @author       pdone
@@ -72,29 +72,29 @@
 
     const URLS = {
         download: [
-            ['https://gh-proxy.org/https://github.com', 'Global', '[Cloudflare] - 全球加速，由 [gh-proxy.com] 提供'],
-            ['https://v6.gh-proxy.org/https://github.com', 'IPv6', '[Cloudflare+国内优选+IPv6] - 国内优化，支持 IPv6，由 [gh-proxy.com] 提供'],
-            ['https://hk.gh-proxy.org/https://github.com', 'HK', '[中国香港] - 国内线路优化，secbit.ai & Sharon CDN 赞助（大文件下载不建议使用）'],
-            ['https://cdn.gh-proxy.org/https://github.com', 'CDN', '[Fastly CDN] - 该公益加速源由 [gh-proxy.com] 提供'],
-            ['https://edgeone.gh-proxy.org/https://github.com', 'Edge', '[EdgeOne] - 全球加速，该公益加速源由 [gh-proxy.com] 提供'],
+            ['https://gh-proxy.org/https://github.com', 'Global', '[Cloudflare (v4)] - 主站加速，全球高速分发，由 [gh-proxy.com] 提供'],
+            ['https://v4.gh-proxy.org/https://github.com', 'IPv4', '[Cloudflare (v4) 优选] - 优选加速服务器，仅支持 IPv4 网络智能解析，由 [gh-proxy.com] 提供'],
+            ['https://v6.gh-proxy.org/https://github.com', 'IPv6', '[Cloudflare (v4/v6) 优选] - 优选加速服务器，支持 IPv6/IPv4 网络智能解析，由 [gh-proxy.com] 提供'],
+            ['https://cdn.gh-proxy.org/https://github.com', 'CDN', '[Fastly (v4)] - Fastly CDN 节点加速，该公益加速源由 [gh-proxy.com] 提供'],
+            ['https://axisnow.gh-proxy.org/https://github.com', 'AxisNow', '[AxisNow (v4)] - axisnow 三网优选节点，仅支持 IPv4 网络，该公益加速源由 [gh-proxy.com] 提供'],
         ],
         clone: [
-            ['https://gh-proxy.org/https://github.com', 'Global', '[Cloudflare] - 全球加速，由 [gh-proxy.com] 提供'],
-            ['https://v6.gh-proxy.org/https://github.com', 'IPv6', '[Cloudflare+国内优选+IPv6] - 国内优化，支持 IPv6，由 [gh-proxy.com] 提供'],
-            ['https://hk.gh-proxy.org/https://github.com', 'HK', '[中国香港] - 国内线路优化，secbit.ai & Sharon CDN 赞助'],
-            ['https://cdn.gh-proxy.org/https://github.com', 'CDN', '[Fastly CDN] - 该公益加速源由 [gh-proxy.com] 提供'],
-            ['https://edgeone.gh-proxy.org/https://github.com', 'Edge', '[EdgeOne] - 全球加速，该公益加速源由 [gh-proxy.com] 提供'],
+            ['https://gh-proxy.org/https://github.com', 'Global', '[Cloudflare (v4)] - 主站加速，全球高速分发，由 [gh-proxy.com] 提供'],
+            ['https://v4.gh-proxy.org/https://github.com', 'IPv4', '[Cloudflare (v4) 优选] - 优选加速服务器，仅支持 IPv4 网络智能解析，由 [gh-proxy.com] 提供'],
+            ['https://v6.gh-proxy.org/https://github.com', 'IPv6', '[Cloudflare (v4/v6) 优选] - 优选加速服务器，支持 IPv6/IPv4 网络智能解析，由 [gh-proxy.com] 提供'],
+            ['https://cdn.gh-proxy.org/https://github.com', 'CDN', '[Fastly (v4)] - Fastly CDN 节点加速，该公益加速源由 [gh-proxy.com] 提供'],
+            ['https://axisnow.gh-proxy.org/https://github.com', 'AxisNow', '[AxisNow (v4)] - axisnow 三网优选节点，仅支持 IPv4 网络，该公益加速源由 [gh-proxy.com] 提供'],
         ],
         cloneSsh: [
             ['ssh://git@ssh.github.com:443/', 'Github', '[Github] - Github 官方提供的 443 端口的 SSH（依然是 SSH 协议），适用于限制访问 22 端口的网络环境'],
         ],
         raw: [
             ['https://raw.githubusercontent.com', 'Github', '[Github] - 缓存：无（或很短）'],
-            ['https://gh-proxy.org/https://raw.githubusercontent.com', 'Global', '[Cloudflare] - 全球加速，由 [gh-proxy.com] 提供 - 缓存：有'],
-            ['https://v6.gh-proxy.org/https://raw.githubusercontent.com', 'IPv6', '[Cloudflare+国内优选+IPv6] - 国内优化，支持 IPv6，由 [gh-proxy.com] 提供 - 缓存：有'],
-            ['https://hk.gh-proxy.org/https://raw.githubusercontent.com', 'HK', '[中国香港] - 国内线路优化，secbit.ai & Sharon CDN 赞助 - 缓存：有（官方注明 2 小时）'],
-            ['https://cdn.gh-proxy.org/https://raw.githubusercontent.com', 'CDN', '[Fastly CDN] - 该公益加速源由 [gh-proxy.com] 提供 - 缓存：有'],
-            ['https://edgeone.gh-proxy.org/https://raw.githubusercontent.com', 'Edge', '[EdgeOne] - 全球加速，该公益加速源由 [gh-proxy.com] 提供 - 缓存：有'],
+            ['https://gh-proxy.org/https://raw.githubusercontent.com', 'Global', '[Cloudflare (v4)] - 主站加速，全球高速分发，由 [gh-proxy.com] 提供 - 缓存：有'],
+            ['https://v4.gh-proxy.org/https://raw.githubusercontent.com', 'IPv4', '[Cloudflare (v4) 优选] - 优选加速服务器，仅支持 IPv4 网络智能解析，由 [gh-proxy.com] 提供 - 缓存：有'],
+            ['https://v6.gh-proxy.org/https://raw.githubusercontent.com', 'IPv6', '[Cloudflare (v4/v6) 优选] - 优选加速服务器，支持 IPv6/IPv4 网络智能解析，由 [gh-proxy.com] 提供 - 缓存：有'],
+            ['https://cdn.gh-proxy.org/https://raw.githubusercontent.com', 'CDN', '[Fastly (v4)] - Fastly CDN 节点加速，该公益加速源由 [gh-proxy.com] 提供 - 缓存：有'],
+            ['https://axisnow.gh-proxy.org/https://raw.githubusercontent.com', 'AxisNow', '[AxisNow (v4)] - axisnow 三网优选节点，仅支持 IPv4 网络，该公益加速源由 [gh-proxy.com] 提供 - 缓存：有'],
         ]
     };
 
