@@ -8,8 +8,6 @@
 // @author       pdone
 // @supportURL   https://github.com/pdone/jset/issues
 // @homepageURL  https://github.com/pdone/jset
-// @updateURL    https://raw.githubusercontent.com/pdone/jset/main/src/qqmail-dark-mode.user.js
-// @downloadURL  https://raw.githubusercontent.com/pdone/jset/main/src/qqmail-dark-mode.user.js
 // @icon         https://res.wx.qq.com/t/webmail/webmail/res/images/qqmail_favicon_96h.8d124a7.png
 // @match        https://wx.mail.qq.com/*
 // @grant        GM_registerMenuCommand
