@@ -11,11 +11,11 @@
 
 ## 📦 脚本列表
 
-| 脚本 | 功能 | 匹配站点 |
-|------|------|----------|
-| 🚀 [github-enhancement.user.js](./src/github-enhancement.user.js) | GitHub 增强：高速下载、快捷操作 | `github.com` |
-| 🌙 [qqmail-dark-mode.user.js](./src/qqmail-dark-mode.user.js) | QQ 邮箱深色模式：面板总开关、五套样式、亮度滑块、邮件内容逐元素调色 | `wx.mail.qq.com` |
-| ~~[lucky-hide-menu-items.user.js](./src/lucky-hide-menu-items.user.js)~~ | **已废弃**：Lucky 官方已内置隐藏菜单项功能，无需使用本脚本 | `mylucky.com` |
+| 脚本 | 功能 | 匹配站点 | GreasyFork |
+|------|------|----------|------------|
+| 🚀 [github-enhancement.user.js](./src/github-enhancement.user.js) | GitHub 增强：高速下载、快捷操作 | `github.com` | [安装](https://greasyfork.org/zh-CN/scripts/612146) |
+| 🌙 [qqmail-dark-mode.user.js](./src/qqmail-dark-mode.user.js) | QQ 邮箱深色模式：面板总开关、五套样式、亮度滑块、邮件内容逐元素调色 | `wx.mail.qq.com` | [安装](https://greasyfork.org/zh-CN/scripts/612147) |
+| ~~[lucky-hide-menu-items.user.js](./src/lucky-hide-menu-items.user.js)~~ | **已废弃**：Lucky 官方已内置隐藏菜单项功能，无需使用本脚本 | `mylucky.com` | |
 
 > 注意：如果是自托管服务、使用的自己的域名，需要自行修改脚本中 `@match` 字段匹配的网址。
 
@@ -41,6 +41,11 @@
 1. 打开 [src/](./src/) 目录下的脚本文件
 2. 复制全部内容
 3. Tampermonkey → 添加新脚本 → 粘贴 → 保存 (Ctrl+S)
+
+**方式三：从 GreasyFork 安装**
+1. 打开脚本列表中的 GreasyFork 链接
+2. 点击页面上的"安装此脚本"按钮
+3. 后续更新由 GreasyFork 自动同步 GitHub `main` 分支
 
 ## ⚙️ 使用说明
 
